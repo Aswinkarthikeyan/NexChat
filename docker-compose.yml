@@ -1,0 +1,130 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: nexchat-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexchat-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  auth-service:
+    build: ./backend
+    command: ["node", "services/auth-service/server.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      AUTH_SERVICE_PORT: 5001
+      MONGODB_URI: mongodb://mongo:27017/nexchat
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret-in-env}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-secret-in-env}
+      CLIENT_ORIGIN: http://localhost:5173,http://localhost:3000
+    ports:
+      - "5001:5001"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - mongo
+
+  user-service:
+    build: ./backend
+    command: ["node", "services/user-service/server.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      USER_SERVICE_PORT: 5002
+      MONGODB_URI: mongodb://mongo:27017/nexchat
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret-in-env}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-secret-in-env}
+      CLIENT_ORIGIN: http://localhost:5173,http://localhost:3000
+    ports:
+      - "5002:5002"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - mongo
+      - redis
+
+  conversation-service:
+    build: ./backend
+    command: ["node", "services/conversation-service/server.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      CONVERSATION_SERVICE_PORT: 5003
+      MONGODB_URI: mongodb://mongo:27017/nexchat
+      REDIS_URL: redis://redis:6379
+      USER_SERVICE_URL: http://user-service:5002
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret-in-env}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-secret-in-env}
+      CLIENT_ORIGIN: http://localhost:5173,http://localhost:3000
+    ports:
+      - "5003:5003"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - mongo
+      - redis
+      - user-service
+
+  message-service:
+    build: ./backend
+    command: ["node", "services/message-service/server.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      MESSAGE_SERVICE_PORT: 5004
+      MONGODB_URI: mongodb://mongo:27017/nexchat
+      CONVERSATION_SERVICE_URL: http://conversation-service:5003
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret-in-env}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-secret-in-env}
+      CLIENT_ORIGIN: http://localhost:5173,http://localhost:3000
+    ports:
+      - "5004:5004"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - mongo
+      - conversation-service
+
+  api-gateway:
+    build: ./backend
+    command: ["node", "api-gateway/server.js"]
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      GATEWAY_PORT: 5000
+      REDIS_URL: redis://redis:6379
+      AUTH_SERVICE_URL: http://auth-service:5001
+      USER_SERVICE_URL: http://user-service:5002
+      CONVERSATION_SERVICE_URL: http://conversation-service:5003
+      MESSAGE_SERVICE_URL: http://message-service:5004
+      JWT_SECRET: ${JWT_SECRET:-change-this-jwt-secret-in-env}
+      INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-change-this-internal-secret-in-env}
+      CLIENT_ORIGIN: http://localhost:5173,http://localhost:3000
+    ports:
+      - "5000:5000"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      - redis
+      - auth-service
+      - user-service
+      - conversation-service
+      - message-service
+
+volumes:
+  mongo_data:
+  redis_data:
+  uploads_data:

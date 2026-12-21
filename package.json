@@ -1,0 +1,20 @@
+{
+  "name": "howdy-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Howdy — Real-Time Chat Application (MERN + Microservices + Socket.IO + Redis)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "dev": "concurrently -k -n \"AUTH,USER,CONV,MSG,GW,WEB\" -c \"cyan,green,magenta,yellow,blue,white\" \"npm --prefix backend run dev:auth\" \"npm --prefix backend run dev:user\" \"npm --prefix backend run dev:conversation\" \"npm --prefix backend run dev:message\" \"npm --prefix backend run dev:gateway\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "concurrently -k -n \"AUTH,USER,CONV,MSG,GW\" -c \"cyan,green,magenta,yellow,blue\" \"npm --prefix backend run dev:auth\" \"npm --prefix backend run dev:user\" \"npm --prefix backend run dev:conversation\" \"npm --prefix backend run dev:message\" \"npm --prefix backend run dev:gateway\"",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "start:backend": "concurrently -k -n \"AUTH,USER,CONV,MSG,GW\" -c \"cyan,green,magenta,yellow,blue\" \"npm --prefix backend run start:auth\" \"npm --prefix backend run start:user\" \"npm --prefix backend run start:conversation\" \"npm --prefix backend run start:message\" \"npm --prefix backend run start:gateway\"",
+    "build:frontend": "npm --prefix frontend run build",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "test:e2e": "node backend/scripts/verify-e2e.js",
+    "start:production": "concurrently -k -n \"AUTH,USER,CONV,MSG,GW\" \"node backend/services/auth-service/server.js\" \"node backend/services/user-service/server.js\" \"node backend/services/conversation-service/server.js\" \"node backend/services/message-service/server.js\" \"node backend/api-gateway/server.js\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,6 +1,9 @@
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL as string) || undefined;
+import { API_BASE_URL } from '../utils/format';
+
+// Socket.IO is served by the same API gateway, so default to the API URL.
+const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL as string) || API_BASE_URL || undefined;
 
 let socketInstance: Socket | null = null;
 

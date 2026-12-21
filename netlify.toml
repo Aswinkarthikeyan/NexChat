@@ -1,0 +1,12 @@
+# The site is the Vite app in /frontend. The backend (API gateway + services)
+# is hosted separately; its URL comes from the VITE_API_URL environment variable.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+# Single-page app: let React Router handle deep links like /login or /dashboard
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

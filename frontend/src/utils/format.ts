@@ -1,6 +1,17 @@
 import type { Conversation, User } from '../types';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string) || '';
+/**
+ * Backend (API gateway) origin, e.g. https://my-backend.example.com
+ * Reads VITE_API_URL (preferred) or VITE_API_BASE_URL. A trailing slash or a
+ * trailing "/api" is stripped, because the API client appends "/api" itself.
+ * Left empty in local dev so Vite's proxy is used.
+ */
+const rawApiUrl =
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  '';
+
+export const API_BASE_URL = rawApiUrl.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
 
 export const resolveAssetUrl = (path?: string | null): string => {
   if (!path) return '';

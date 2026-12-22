@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # These hold the backend's public URL. Vite inlines every VITE_* value into the
+  # browser bundle, so finding them in the build output is expected.
+  # Never put a real secret in a VITE_* variable or add one to this list.
+  SECRETS_SCAN_OMIT_KEYS = "VITE_API_BASE_URL,VITE_API_URL,VITE_SOCKET_URL"

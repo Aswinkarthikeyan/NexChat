@@ -11,6 +11,7 @@ import crypto from 'crypto';
 import FormData from 'form-data';
 
 const GATEWAY = process.env.GATEWAY_URL || 'http://127.0.0.1:5000';
+const COOKIE_NAME = process.env.COOKIE_NAME || 'howdy_token';
 
 // Dynamically import socket.io-client from frontend if available, or skip socket assertions
 let ioClient = null;
@@ -42,7 +43,7 @@ const createClient = () => {
   instance.interceptors.response.use((res) => {
     const setCookies = res.headers['set-cookie'];
     if (setCookies && setCookies.length > 0) {
-      const tokenCookie = setCookies.find((c) => c.startsWith('nexchat_token='));
+      const tokenCookie = setCookies.find((c) => c.startsWith(`${COOKIE_NAME}=`));
       if (tokenCookie) cookieJar = tokenCookie.split(';')[0];
     }
     return res;
@@ -82,7 +83,10 @@ const run = async () => {
     email: `alice.${suffix}@nexchat.test`,
     password,
   });
-  record('User A registration succeeds with HTTP-only cookie', rAlice.status === 201 && alice.getCookie().startsWith('nexchat_token='));
+  record(
+    'User A registration succeeds with HTTP-only cookie',
+    rAlice.status === 201 && alice.getCookie().startsWith(`${COOKIE_NAME}=`)
+  );
   const aliceId = rAlice.data?.data?.user?.id;
 
   const dupReg = await createClient().http.post('/api/auth/register', {

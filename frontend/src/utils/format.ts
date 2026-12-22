@@ -1,6 +1,6 @@
 import type { Conversation, User } from '../types';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string) || '';
+export const API_BASE_URL = ((import.meta.env.VITE_API_BASE_URL as string) || '').trim().replace(/\/+$/, '');
 
 export const resolveAssetUrl = (path?: string | null): string => {
   if (!path) return '';

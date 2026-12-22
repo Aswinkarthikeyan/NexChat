@@ -163,6 +163,6 @@ const start = async () => {
 };
 
 start().catch((err) => {
-  log.error('Fatal startup error:', err.message);
+  console.error('Fatal startup error:', err.stack);
   process.exit(1);
 });

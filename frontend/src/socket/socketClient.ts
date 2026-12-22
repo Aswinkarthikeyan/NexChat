@@ -1,6 +1,7 @@
 import { io, Socket } from 'socket.io-client';
+import { API_BASE_URL } from '../utils/format';
 
-const SOCKET_URL = (import.meta.env.VITE_SOCKET_URL as string) || undefined;
+const SOCKET_URL = ((import.meta.env.VITE_SOCKET_URL as string) || '').trim().replace(/\/+$/, '') || API_BASE_URL || undefined;
 
 let socketInstance: Socket | null = null;
 

@@ -94,7 +94,7 @@ class MemoryPresenceStore {
     return 'MEMORY_FALLBACK';
   }
 
-  async quit() {}
+  async quit() { }
 }
 
 class RedisPresenceStore {
@@ -238,14 +238,14 @@ const createRedisClient = (label = 'client') =>
  */
 export const createRedisContext = async ({ withPubSub = false, serviceName = 'service' } = {}) => {
   const sLog = createLogger(serviceName);
-  const client = createRedisClient(`${serviceName}:main`);
+  let client;
+  let pubClient = null;
+  let subClient = null;
 
   try {
+    client = createRedisClient(`${serviceName}:main`);
     await client.connect();
     await client.ping();
-
-    let pubClient = null;
-    let subClient = null;
 
     if (withPubSub) {
       pubClient = createRedisClient(`${serviceName}:pub`);
@@ -264,10 +264,12 @@ export const createRedisContext = async ({ withPubSub = false, serviceName = 'se
       presence: new RedisPresenceStore(client),
     };
   } catch (err) {
-    try {
-      client.disconnect();
-    } catch {
-      // ignore disconnect cleanup errors
+    for (const c of [client, pubClient, subClient]) {
+      try {
+        c?.disconnect();
+      } catch {
+        // ignore disconnect cleanup errors
+      }
     }
 
     if (env.allowRedisFallback) {

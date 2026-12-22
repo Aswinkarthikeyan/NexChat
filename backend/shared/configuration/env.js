@@ -15,7 +15,7 @@ const parseIntEnv = (val, fallback) => {
 const parseOrigins = (raw) =>
   (raw || 'http://localhost:5173,http://127.0.0.1:5173')
     .split(',')
-    .map((o) => o.trim())
+    .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 
 const nodeEnv = process.env.NODE_ENV || 'development';

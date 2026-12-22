@@ -3,4 +3,5 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
 COPY . .
-CMD ["node", "api-gateway/server.js"]
+EXPOSE 5000
+CMD ["node", "scripts/start-all.js"]

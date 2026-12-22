@@ -1,0 +1,67 @@
+services:
+  # Backend: runs Auth (:5001), User (:5002), Conversation (:5003), Message (:5004),
+  # and API Gateway + Socket.IO (:$PORT) via backend/scripts/start-all.js
+  - type: web
+    name: howdy-backend
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run start:all
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_SERVICE_PORT
+        value: 5001
+      - key: USER_SERVICE_PORT
+        value: 5002
+      - key: CONVERSATION_SERVICE_PORT
+        value: 5003
+      - key: MESSAGE_SERVICE_PORT
+        value: 5004
+      - key: AUTH_SERVICE_URL
+        value: http://127.0.0.1:5001
+      - key: USER_SERVICE_URL
+        value: http://127.0.0.1:5002
+      - key: CONVERSATION_SERVICE_URL
+        value: http://127.0.0.1:5003
+      - key: MESSAGE_SERVICE_URL
+        value: http://127.0.0.1:5004
+      - key: COOKIE_NAME
+        value: howdy_token
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INTERNAL_SERVICE_SECRET
+        generateValue: true
+      # Set to your MongoDB Atlas connection string in the Render dashboard
+      - key: MONGODB_URI
+        sync: false
+      # Set to your Render Key Value / Upstash Redis URL, or leave blank and set ALLOW_REDIS_FALLBACK=true
+      - key: REDIS_URL
+        sync: false
+      - key: ALLOW_REDIS_FALLBACK
+        value: "true"
+      # Set to your deployed frontend URL (no trailing slash), e.g. https://howdy-frontend.onrender.com
+      - key: CLIENT_ORIGIN
+        sync: false
+
+  # Frontend: React + Vite Static Site
+  - type: web
+    name: howdy-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Set to your deployed backend URL (no trailing slash), e.g. https://howdy-backend.onrender.com
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: VITE_SOCKET_URL
+        sync: false

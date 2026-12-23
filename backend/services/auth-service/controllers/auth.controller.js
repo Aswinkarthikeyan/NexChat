@@ -49,6 +49,7 @@ export const register = asyncHandler(async (req, res) => {
     message: 'Account registered successfully.',
     data: {
       user: sanitizeUser(user, true),
+      token,
     },
   });
 });
@@ -77,6 +78,7 @@ export const login = asyncHandler(async (req, res) => {
     message: 'Logged in successfully.',
     data: {
       user: sanitizeUser(user, true),
+      token,
     },
   });
 });

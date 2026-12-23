@@ -72,12 +72,16 @@ export const DashboardPage: React.FC = () => {
     try {
       const list = await conversationService.getConversations();
       setConversations(list);
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        await logout();
+        return;
+      }
       toast.error(extractApiError(err, 'Failed to load conversations.'));
     } finally {
       setLoadingConversations(false);
     }
-  }, [toast]);
+  }, [toast, logout]);
 
   useEffect(() => {
     fetchConversations();

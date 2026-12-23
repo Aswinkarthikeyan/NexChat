@@ -1,4 +1,4 @@
-import { api } from './api';
+import { api, setAuthToken } from './api';
 import type {
   ApiResponse,
   Attachment,
@@ -10,15 +10,21 @@ import type {
 
 export const authService = {
   async register(formData: FormData | { name: string; email: string; password: string }) {
-    const res = await api.post<ApiResponse<{ user: User }>>('/auth/register', formData);
+    const res = await api.post<ApiResponse<{ user: User; token?: string }>>('/auth/register', formData);
+    if (res.data.data.token) setAuthToken(res.data.data.token);
     return res.data.data.user;
   },
   async login(payload: { email: string; password: string }) {
-    const res = await api.post<ApiResponse<{ user: User }>>('/auth/login', payload);
+    const res = await api.post<ApiResponse<{ user: User; token?: string }>>('/auth/login', payload);
+    if (res.data.data.token) setAuthToken(res.data.data.token);
     return res.data.data.user;
   },
   async logout() {
-    await api.post('/auth/logout');
+    try {
+      await api.post('/auth/logout');
+    } finally {
+      setAuthToken(null);
+    }
   },
   async getMe() {
     const res = await api.get<ApiResponse<{ user: User }>>('/auth/me');

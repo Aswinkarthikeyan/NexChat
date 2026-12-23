@@ -75,3 +75,25 @@ export const uploadRateLimiter = rateLimit({
     message: 'Too many file uploads. Please try again later.',
   },
 });
+
+
+export const apiRateLimiter = rateLimit({
+  windowMs: env.rateLimit.windowMs,
+  max: env.rateLimit.max,
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  handler: (req, res) => {
+    console.warn('[RATE LIMIT HIT]', {
+      ip: req.ip,
+      path: req.originalUrl,
+      method: req.method,
+      timestamp: new Date().toISOString(),
+    });
+
+    res.status(429).json({
+      success: false,
+      message: 'Too many requests. Please slow down and try again shortly.',
+    });
+  },
+});
